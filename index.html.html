@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revisão KAVAK</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #F5F4F0;
+    --white:     #FFFFFF;
+    --black:     #1A1A18;
+    --gray:      #6B6B66;
+    --gray-l:    #E8E7E2;
+
+    --kavak:     #0057B8;
+    --kavak-l:   #E6EEFA;
+
+    --ag-fill:   #E2F5EC; --ag-brd: #1D9E75; --ag-txt: #0A5C3E; --ag-bar: #1D9E75;
+    --re-fill:   #E0EDFB; --re-brd: #2775C4; --re-txt: #0C3F7A; --re-bar: #2775C4;
+    --ex-fill:   #FFF8E1; --ex-brd: #D4A017; --ex-txt: #7A5300; --ex-bar: #D4A017;
+    --ap-fill:   #FDEEE8; --ap-brd: #D96030; --ap-txt: #7A2A0C; --ap-bar: #D96030;
+    --en-fill:   #E8F5DC; --en-brd: #4B9A1A; --en-txt: #2A5A08; --en-bar: #4B9A1A;
+    --po-fill:   #EDEAFB; --po-brd: #6257CC; --po-txt: #372A8C; --po-bar: #6257CC;
+
+    --red:       #C0392B;
+    --green-ok:  #1A6B2A;
+    --arrow:     #9B9B96;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--black);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .hd {
+    background: var(--kavak);
+    padding: 28px 40px 22px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    box-shadow: 0 2px 12px rgba(0,87,184,.25);
+  }
+  .hd h1 { font-size: 20px; font-weight: 600; color: #fff; letter-spacing: -.3px; }
+  .hd p  { font-size: 13px; color: rgba(255,255,255,.65); }
+
+  /* ── Layout ── */
+  .page { display: flex; gap: 0; }
+
+  /* ── Sidebar phase nav ── */
+  .sidebar {
+    width: 52px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 74px;
+    height: calc(100vh - 74px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 8px;
+    background: var(--bg);
+  }
+  .sidebar a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1.5px solid transparent;
+    transition: all .15s;
+    cursor: pointer;
+  }
+  .sidebar a:hover { transform: scale(1.08); }
+  .sidebar a[data-ph="ag"] { background: var(--ag-fill); border-color: var(--ag-brd); color: var(--ag-txt); }
+  .sidebar a[data-ph="re"] { background: var(--re-fill); border-color: var(--re-brd); color: var(--re-txt); }
+  .sidebar a[data-ph="ex"] { background: var(--ex-fill); border-color: var(--ex-brd); color: var(--ex-txt); }
+  .sidebar a[data-ph="ap"] { background: var(--ap-fill); border-color: var(--ap-brd); color: var(--ap-txt); }
+  .sidebar a[data-ph="en"] { background: var(--en-fill); border-color: var(--en-brd); color: var(--en-txt); }
+  .sidebar a[data-ph="po"] { background: var(--po-fill); border-color: var(--po-brd); color: var(--po-txt); }
+
+  /* ── Flow column ── */
+  .flow {
+    flex: 1;
+    padding: 32px 40px 60px 20px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  /* ── Phase section ── */
+  .phase {
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .phase-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 5px 14px 5px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .phase-label::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .7;
+  }
+  .ph-ag .phase-label { background: var(--ag-fill); color: var(--ag-txt); border: 1px solid var(--ag-brd); }
+  .ph-re .phase-label { background: var(--re-fill); color: var(--re-txt); border: 1px solid var(--re-brd); }
+  .ph-ex .phase-label { background: var(--ex-fill); color: var(--ex-txt); border: 1px solid var(--ex-brd); }
+  .ph-ap .phase-label { background: var(--ap-fill); color: var(--ap-txt); border: 1px solid var(--ap-brd); }
+  .ph-en .phase-label { background: var(--en-fill); color: var(--en-txt); border: 1px solid var(--en-brd); }
+  .ph-po .phase-label { background: var(--po-fill); color: var(--po-txt); border: 1px solid var(--po-brd); }
+
+  /* ── Pill start/end ── */
+  .pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 40px;
+    border-radius: 20px;
+    background: var(--kavak);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    margin: 0 auto 0;
+  }
+
+  /* ── Arrow ── */
+  .arr {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 32px;
+    color: var(--arrow);
+    font-size: 20px;
+    line-height: 1;
+    position: relative;
+  }
+  .arr::before {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 12px;
+    left: 50%;
+    width: 2px;
+    background: var(--arrow);
+    transform: translateX(-50%);
+  }
+  .arr::after {
+    content: '▾';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 16px;
+    color: var(--arrow);
+  }
+  .arr.short { height: 20px; }
+  .arr.short::before { bottom: 8px; }
+
+  /* ── Step box ── */
+  .step {
+    border-radius: 12px;
+    border: 1.5px solid;
+    padding: 14px 18px;
+    position: relative;
+    transition: box-shadow .15s, transform .15s;
+  }
+  .step:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,.09); }
+
+  .ph-ag .step { background: var(--ag-fill); border-color: var(--ag-brd); }
+  .ph-re .step { background: var(--re-fill); border-color: var(--re-brd); }
+  .ph-ex .step { background: var(--ex-fill); border-color: var(--ex-brd); }
+  .ph-ap .step { background: var(--ap-fill); border-color: var(--ap-brd); }
+  .ph-en .step { background: var(--en-fill); border-color: var(--en-brd); }
+  .ph-po .step { background: var(--po-fill); border-color: var(--po-brd); }
+
+  .step-inner { display: flex; align-items: flex-start; gap: 14px; }
+  .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 7px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    background: rgba(0,0,0,.06);
+  }
+  .ph-ag .step-num { color: var(--ag-txt); }
+  .ph-re .step-num { color: var(--re-txt); }
+  .ph-ex .step-num { color: var(--ex-txt); }
+  .ph-ap .step-num { color: var(--ap-txt); }
+  .ph-en .step-num { color: var(--en-txt); }
+  .ph-po .step-num { color: var(--po-txt); }
+
+  .step-content { flex: 1; }
+  .step-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .ph-ag .step-title { color: var(--ag-txt); }
+  .ph-re .step-title { color: var(--re-txt); }
+  .ph-ex .step-title { color: var(--ex-txt); }
+  .ph-ap .step-title { color: var(--ap-txt); }
+  .ph-en .step-title { color: var(--en-txt); }
+  .ph-po .step-title { color: var(--po-txt); }
+
+  .step-sub {
+    font-size: 13px;
+    color: var(--gray);
+    line-height: 1.45;
+  }
+
+  .step-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .bdg {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .bdg-cli  { background: var(--ag-fill); color: var(--ag-txt); border: 1px solid var(--ag-brd); }
+  .bdg-slack{ background: #E6F0FB;        color: #0C447C;        border: 1px solid #2775C4; }
+  .bdg-herm { background: #FFF3DA;        color: #7A5300;        border: 1px solid #D4A017; }
+  .bdg-sf   { background: var(--po-fill); color: var(--po-txt);  border: 1px solid var(--po-brd); }
+
+  /* ── Decision diamond ── */
+  .decision-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+  .diamond-box {
+    width: 280px;
+    text-align: center;
+    padding: 14px 18px;
+    border-radius: 8px;
+    border: 1.5px solid;
+    font-size: 14px;
+    font-weight: 600;
+    position: relative;
+    transform: perspective(300px);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Use a visible card instead of clip-path for readability */
+  .diamond-card {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border-radius: 10px;
+    border: 2px dashed;
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 260px;
+    text-align: center;
+    position: relative;
+    gap: 8px;
+  }
+  .diamond-card::before { content: '◆'; font-size: 12px; opacity: .6; }
+
+  .ph-ag .diamond-card { background: var(--ag-fill); border-color: var(--ag-brd); color: var(--ag-txt); }
+  .ph-ex .diamond-card { background: var(--ex-fill); border-color: var(--ex-brd); color: var(--ex-txt); }
+  .ph-ap .diamond-card { background: var(--ap-fill); border-color: var(--ap-brd); color: var(--ap-txt); }
+  .ph-en .diamond-card { background: var(--en-fill); border-color: var(--en-brd); color: var(--en-txt); }
+
+  /* ── Decision branches ── */
+  .branches {
+    display: flex;
+    width: 100%;
+    gap: 0;
+    position: relative;
+    margin: 0;
+  }
+  .branch {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .branch-label {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+  }
+  .label-sim { background: #E8F5DC; color: var(--green-ok); border: 1px solid var(--green-ok); }
+  .label-nao { background: #FDECEA; color: var(--red);      border: 1px solid var(--red); }
+
+  .side-box {
+    border-radius: 10px;
+    border: 1.5px dashed var(--red);
+    background: #FEF5F4;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--red);
+    text-align: center;
+    width: 90%;
+    position: relative;
+  }
+  .side-box-ok {
+    border-radius: 10px;
+    border: 1.5px solid var(--en-brd);
+    background: var(--en-fill);
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--en-txt);
+    text-align: center;
+    width: 90%;
+  }
+
+  .arr-side {
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--red);
+    font-size: 12px;
+    position: relative;
+  }
+  .arr-side::before {
+    content: '';
+    width: 2px; height: 100%;
+    background: var(--red);
+    border-left: 2px dashed var(--red);
+    position: absolute;
+    left: 50%;
+  }
+  .arr-side-ok::before { border-left-color: var(--green-ok); background: var(--green-ok); }
+  .arr-side::after { content: '▾'; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); font-size: 13px; color: var(--red); }
+  .arr-side-ok { color: var(--green-ok); }
+  .arr-side-ok::after { color: var(--green-ok); }
+
+  .back-label {
+    font-size: 11px;
+    color: var(--red);
+    font-style: italic;
+    margin-top: 4px;
+  }
+
+  /* ── Legend ── */
+  .legend {
+    background: var(--white);
+    border: 1px solid var(--gray-l);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-top: 32px;
+  }
+  .legend h3 { font-size: 13px; font-weight: 600; color: var(--gray); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 16px; }
+  .legend-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .leg-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500; padding: 4px 10px 4px 8px;
+    border-radius: 20px; border: 1px solid;
+  }
+  .leg-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .legend-sys { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 12px;
+    color: var(--gray);
+    border-top: 1px solid var(--gray-l);
+    margin-top: 40px;
+  }
+
+  @media (max-width: 600px) {
+    .flow { padding: 16px; }
+    .hd { padding: 16px; }
+    .hd h1 { font-size: 16px; }
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div>
+    <h1>Revisão KAVAK</h1>
+    <p>Revisão e entrega de veículos &nbsp;·&nbsp; 17 etapas &nbsp;·&nbsp; 6 fases</p>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- Sidebar navigation -->
+  <nav class="sidebar">
+    <a data-ph="ag" href="#ag" title="Agendamento">AG</a>
+    <a data-ph="re" href="#re" title="Recepção">RE</a>
+    <a data-ph="ex" href="#ex" title="Execução">EX</a>
+    <a data-ph="ap" href="#ap" title="Aprovação">AP</a>
+    <a data-ph="en" href="#en" title="Entrega">EN</a>
+    <a data-ph="po" href="#po" title="Pós-atendimento">PO</a>
+  </nav>
+
+  <div class="flow">
+
+    <!-- START -->
+    <div style="display:flex;justify-content:center;margin-bottom:0">
+      <div class="pill">INÍCIO</div>
+    </div>
+    <div class="arr"></div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- FASE 1 — AGENDAMENTO                          -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section class="phase ph-ag" id="ag">
+      <div class="phase-label">Fase 1 — Agendamento</div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">01</span>
+          <div class="step-content">
+            <div class="step-title">Agendamento do cliente</div>
+            <div class="step-sub">Cliente agenda pelo app KAVAK, WhatsApp ou ligação direta</div>
+            <div class="step-badges"><span class="bdg bdg-cli">👤 Interação cliente</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">02</span>
+          <div class="step-content">
+            <div class="step-title">Confirmação do agendamento</div>
+            <div class="step-sub">Agente envia mensagem com template padronizado para confirmar presença</div>
+            <div class="step-badges"><span class="bdg bdg-cli">👤 Interação cliente</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <!-- Decision 1 -->
+      <div class="decision-wrap">
+        <div class="diamond-card ph-ag">Cliente confirmou presença?</div>
+        <div class="branches">
+          <div class="branch">
+            <div class="arr-side" style="height:16px"></div>
+            <span class="branch-label label-sim">Sim ↓</span>
+            <div class="arr-side" style="height:10px"></div>
+          </div>
+          <div class="branch">
+            <div class="arr-side arr-side" style="height:16px;border-left:2px dashed var(--red)"></div>
+            <span class="branch-label label-nao">Não →</span>
+            <div class="side-box">Reagendar contato<br><span class="back-label">↩ volta à etapa 02</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">03</span>
+          <div class="step-content">
+            <div class="step-title">Cliente comparece à unidade KAVAK</div>
+            <div class="step-sub">Recepção valida identidade e dados do veículo</div>
+            <div class="step-badges"><span class="bdg bdg-cli">👤 Interação cliente</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="arr"></div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- FASE 2 — RECEPÇÃO                             -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section class="phase ph-re" id="re">
+      <div class="phase-label">Fase 2 — Recepção</div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">04</span>
+          <div class="step-content">
+            <div class="step-title">Registro de resguardo do veículo</div>
+            <div class="step-sub">Fotos do estado do veículo postadas no canal correto do Slack (frente, traseira, laterais, interior)</div>
+            <div class="step-badges"><span class="bdg bdg-slack">💬 Slack</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">05</span>
+          <div class="step-content">
+            <div class="step-title">Atendimento inicial ao cliente</div>
+            <div class="step-sub">Orientar sobre prazo estimado de entrega: previsão entre 16h e 17h</div>
+            <div class="step-badges"><span class="bdg bdg-cli">👤 Interação cliente</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">06</span>
+          <div class="step-content">
+            <div class="step-title">Impressão do checklist de revisão</div>
+            <div class="step-sub">Documento preenchido pelo mecânico — base para oferta de peças</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">07</span>
+          <div class="step-content">
+            <div class="step-title">Veículo enviado para a oficina</div>
+            <div class="step-sub">Passagem formal ao mecânico responsável com checklist em mãos</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="arr"></div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- FASE 3 — EXECUÇÃO                             -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section class="phase ph-ex" id="ex">
+      <div class="phase-label">Fase 3 — Execução</div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">08</span>
+          <div class="step-content">
+            <div class="step-title">Execução do checklist pelo mecânico</div>
+            <div class="step-sub">Inspeção item a item — identificação de peças e itens fora do padrão</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">09</span>
+          <div class="step-content">
+            <div class="step-title">Geração de orçamento no Hermes</div>
+            <div class="step-sub">Mecânico e consultor alinham oferta pelo canal de ofertas do Slack → consultor lança no Hermes → orçamento em PDF enviado ao cliente</div>
+            <div class="step-badges">
+              <span class="bdg bdg-herm">⚙ Hermes</span>
+              <span class="bdg bdg-slack">💬 Slack — canal de ofertas</span>
+              <span class="bdg bdg-cli">👤 Interação cliente</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <!-- Decision 2 -->
+      <div class="decision-wrap">
+        <div class="diamond-card ph-ex">Cliente aprovou o orçamento?</div>
+        <div class="branches">
+          <div class="branch">
+            <div class="arr-side" style="height:16px"></div>
+            <span class="branch-label label-sim">Sim ↓</span>
+            <div class="arr-side" style="height:10px"></div>
+          </div>
+          <div class="branch">
+            <div class="arr-side" style="height:16px;border-left:2px dashed var(--red)"></div>
+            <span class="branch-label label-nao">Não →</span>
+            <div class="side-box">Seguir apenas com revisão básica<br><span class="back-label">↩ pula para etapa 11</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">10</span>
+          <div class="step-content">
+            <div class="step-title">Compra de peças aprovadas</div>
+            <div class="step-sub">Acionar fornecedor para aquisição das peças — confirmar prazo de entrega</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">11</span>
+          <div class="step-content">
+            <div class="step-title">Acompanhamento da revisão (FUP)</div>
+            <div class="step-sub">Monitorar andamento na oficina — follow-up proativo com o cliente sobre prazo e status</div>
+            <div class="step-badges"><span class="bdg bdg-cli">👤 Interação cliente</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="arr"></div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- FASE 4 — APROVAÇÃO                            -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section class="phase ph-ap" id="ap">
+      <div class="phase-label">Fase 4 — Aprovação</div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">12</span>
+          <div class="step-content">
+            <div class="step-title">Veículo pronto</div>
+            <div class="step-sub">Mecânico conclui a revisão — consultor faz inspeção final confirmando execução de todos os itens do checklist e dos serviços aprovados no orçamento</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">13</span>
+          <div class="step-content">
+            <div class="step-title">Contato para agendamento da entrega</div>
+            <div class="step-sub">Avisar o cliente que o veículo está pronto e combinar horário de retirada</div>
+            <div class="step-badges"><span class="bdg bdg-cli">👤 Interação cliente</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="arr"></div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- FASE 5 — ENTREGA                              -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section class="phase ph-en" id="en">
+      <div class="phase-label">Fase 5 — Entrega</div>
+
+      <!-- Decision 3 -->
+      <div class="decision-wrap" style="margin-bottom:14px">
+        <div class="diamond-card ph-en">Há serviços adicionais a cobrar?</div>
+        <div class="branches">
+          <div class="branch">
+            <div class="arr-side arr-side-ok" style="height:16px"></div>
+            <span class="branch-label label-nao" style="background:#E8F5DC;color:var(--green-ok);border-color:var(--green-ok)">Não ↓</span>
+            <div class="arr-side arr-side-ok" style="height:10px"></div>
+          </div>
+          <div class="branch">
+            <div class="arr-side arr-side-ok" style="height:16px"></div>
+            <span class="branch-label label-sim">Sim →</span>
+            <div class="side-box-ok">14. Cobrar serviços adicionais<br><small style="color:var(--gray)">Hermes · apenas aprovados</small>
+              <div class="step-badges" style="margin-top:6px;justify-content:center"><span class="bdg bdg-herm">⚙ Hermes</span></div>
+            </div>
+            <div class="arr-side arr-side-ok" style="height:12px"></div>
+            <span style="font-size:11px;color:var(--green-ok);font-style:italic">↩ converge na etapa 15</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">15</span>
+          <div class="step-content">
+            <div class="step-title">Entrega do veículo ao cliente</div>
+            <div class="step-sub">Apresentar o veículo ao cliente mostrando cada serviço realizado, comparar com o estado inicial (fotos do resguardo), esclarecer dúvidas e coletar assinatura de recebimento</div>
+            <div class="step-badges"><span class="bdg bdg-cli">👤 Interação cliente</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <!-- Decision 4 -->
+      <div class="decision-wrap">
+        <div class="diamond-card ph-en">Entrega realizada com sucesso?</div>
+        <div class="branches">
+          <div class="branch">
+            <div class="arr-side arr-side-ok" style="height:16px"></div>
+            <span class="branch-label label-sim">Sim ↓</span>
+            <div class="arr-side arr-side-ok" style="height:10px"></div>
+          </div>
+          <div class="branch">
+            <div class="arr-side" style="height:16px;border-left:2px dashed var(--red)"></div>
+            <span class="branch-label label-nao">Não →</span>
+            <div class="side-box">Tratar pendência<br><span class="back-label">↩ volta à etapa 15</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="arr"></div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- FASE 6 — PÓS-ATENDIMENTO                      -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section class="phase ph-po" id="po">
+      <div class="phase-label">Fase 6 — Pós-atendimento</div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">16</span>
+          <div class="step-content">
+            <div class="step-title">Finalização do atendimento via bot</div>
+            <div class="step-sub">Bot envia pesquisa de satisfação (CSAT) ao cliente — ticket encerrado automaticamente</div>
+            <div class="step-badges"><span class="bdg bdg-cli">👤 Interação cliente</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arr short"></div>
+
+      <div class="step">
+        <div class="step-inner">
+          <span class="step-num">17</span>
+          <div class="step-content">
+            <div class="step-title">Finalização no Salesforce</div>
+            <div class="step-sub">Registrar data de entrega, serviços realizados, valor cobrado, NPS e observações — encerrar o caso formalmente</div>
+            <div class="step-badges"><span class="bdg bdg-sf">☁ Salesforce</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="arr"></div>
+
+    <!-- END -->
+    <div style="display:flex;justify-content:center">
+      <div class="pill">FIM</div>
+    </div>
+
+    <!-- ── Legenda ── -->
+    <div class="legend">
+      <h3>Legenda</h3>
+      <div class="legend-grid">
+        <div class="leg-item" style="background:var(--ag-fill);border-color:var(--ag-brd);color:var(--ag-txt)"><span class="leg-dot" style="background:var(--ag-bar)"></span>Agendamento</div>
+        <div class="leg-item" style="background:var(--re-fill);border-color:var(--re-brd);color:var(--re-txt)"><span class="leg-dot" style="background:var(--re-bar)"></span>Recepção</div>
+        <div class="leg-item" style="background:var(--ex-fill);border-color:var(--ex-brd);color:var(--ex-txt)"><span class="leg-dot" style="background:var(--ex-bar)"></span>Execução</div>
+        <div class="leg-item" style="background:var(--ap-fill);border-color:var(--ap-brd);color:var(--ap-txt)"><span class="leg-dot" style="background:var(--ap-bar)"></span>Aprovação</div>
+        <div class="leg-item" style="background:var(--en-fill);border-color:var(--en-brd);color:var(--en-txt)"><span class="leg-dot" style="background:var(--en-bar)"></span>Entrega</div>
+        <div class="leg-item" style="background:var(--po-fill);border-color:var(--po-brd);color:var(--po-txt)"><span class="leg-dot" style="background:var(--po-bar)"></span>Pós-atendimento</div>
+      </div>
+      <div class="legend-sys">
+        <span class="bdg bdg-cli">👤 Interação com cliente</span>
+        <span class="bdg bdg-slack">💬 Slack</span>
+        <span class="bdg bdg-herm">⚙ Hermes</span>
+        <span class="bdg bdg-sf">☁ Salesforce</span>
+        <span class="bdg" style="background:#FEF5F4;color:var(--red);border:1px dashed var(--red)">- - → Caminho de exceção (Não)</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      POP — Pós-venda KAVAK &nbsp;·&nbsp; Uso interno &nbsp;·&nbsp; Sistemas: Slack · Hermes · Salesforce
+    </div>
+
+  </div><!-- /flow -->
+</div><!-- /page -->
+
+<script>
+  // Highlight sidebar nav on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.sidebar a');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 120) cur = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.opacity = a.getAttribute('href') === '#' + cur ? '1' : '0.45';
+      a.style.fontWeight = a.getAttribute('href') === '#' + cur ? '700' : '600';
+    });
+  }, { passive: true });
+</script>
+
+</body>
+</html>
